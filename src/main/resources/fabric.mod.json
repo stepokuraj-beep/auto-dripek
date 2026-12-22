@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "autodrip",
+  "version": "1.0.0",
+  "name": "AutoDrip",
+  "environment": "client",
+  "entrypoints": { "client": ["com.example.autodrip.AutoDrip"] },
+  "depends": { "fabricloader": ">=0.16.10", "minecraft": "1.21.4", "fabric-api": "*", "java": ">=21" }
+}
