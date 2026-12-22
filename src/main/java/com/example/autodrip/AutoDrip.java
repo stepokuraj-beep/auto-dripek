@@ -61,13 +61,31 @@ public class AutoDrip implements ClientModInitializer {
         }
 
         if (stage == 0) {
-            // Szukamy klapy, na którą patrzysz od dołu
+            // Szukamy klapy, na którą patrzysz (od spodu albo z boku)
             if (!(mc.hitResult instanceof BlockHitResult hit)
-                    || hit.getType() != HitResult.Type.BLOCK
-                    || hit.getDirection() != Direction.DOWN) return;
+                    || hit.getType() != HitResult.Type.BLOCK) {
+                info(mc, "Popatrz na klapę");
+                return;
+            }
 
             BlockPos pos = hit.getBlockPos();
-            if (!isGoodTrapdoor(mc, pos) || !mc.level.getBlockState(pos.below()).isAir()) return;
+            BlockState state = mc.level.getBlockState(pos);
+            if (!(state.getBlock() instanceof TrapDoorBlock) || state.is(Blocks.IRON_TRAPDOOR)) {
+                info(mc, "Popatrz na drewnianą klapę");
+                return;
+            }
+            if (state.getValue(TrapDoorBlock.OPEN)) {
+                info(mc, "Zamknij klapę");
+                return;
+            }
+            if (state.getValue(TrapDoorBlock.HALF) != Half.BOTTOM) {
+                info(mc, "Klapa jest u góry bloku - postaw ją w dolnej połowie");
+                return;
+            }
+            if (!mc.level.getBlockState(pos.below()).isAir()) {
+                info(mc, "Pod klapą musi być puste miejsce");
+                return;
+            }
 
             for (int i = 0; i < 9; i++) {
                 if (mc.player.getInventory().getItem(i).is(Items.POINTED_DRIPSTONE)) {
@@ -80,6 +98,7 @@ public class AutoDrip implements ClientModInitializer {
                     return;
                 }
             }
+            info(mc, "Brak dripstona na hotbarze");
         } else if (stage == 1) {
             // Stawiamy dripstona pod klapą
             if (isGoodTrapdoor(mc, trapdoor)) click(mc);
@@ -95,6 +114,10 @@ public class AutoDrip implements ClientModInitializer {
             reset(mc);
             wait = DELAYS[speed];
         }
+    }
+
+    private void info(Minecraft mc, String text) {
+        mc.player.displayClientMessage(Component.literal("AutoDrip: " + text), true);
     }
 
     private boolean isGoodTrapdoor(Minecraft mc, BlockPos pos) {
